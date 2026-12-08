@@ -1,121 +1,128 @@
-const startButton = document.getElementById("startButton");
-const stopButton = document.getElementById("stopButton");
-const clearButton = document.getElementById("clearButton");
-const largeTextButton = document.getElementById("largeTextButton");
-const languageSelect = document.getElementById("language");
-const captionText = document.getElementById("captionText");
-const interimText = document.getElementById("interimText");
-const statusText = document.getElementById("statusText");
-const supportText = document.getElementById("supportText");
-const liveDot = document.getElementById("liveDot");
-
-let recognition = null;
-let finalTranscript = "";
-let isListening = false;
-
-function setStatus(message, active = false) {
-  statusText.textContent = message;
-  liveDot.classList.toggle("active", active);
-}
-
-function getSpeechRecognition() {
-  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
-}
-
-function stopListening() {
-  isListening = false;
-  if (recognition) {
-    try { recognition.stop(); } catch (_) {}
-  }
-  startButton.disabled = false;
-  stopButton.disabled = true;
-  setStatus("à¸«à¸¢à¸¸à¸à¸à¸±à¸à¹à¸¥à¹à¸§", false);
-  interimText.textContent = "";
-}
-
-startButton.addEventListener("click", () => {
-  const SpeechRecognition = getSpeechRecognition();
-
-  if (!SpeechRecognition) {
-    setStatus("à¹à¸à¸£à¸²à¸§à¹à¹à¸à¸­à¸£à¹à¸à¸µà¹à¸¢à¸±à¸à¹à¸¡à¹à¸£à¸­à¸à¸£à¸±à¸");
-    supportText.textContent =
-      "à¸­à¸¸à¸à¸à¸£à¸à¹à¸«à¸£à¸·à¸­à¹à¸à¸£à¸²à¸§à¹à¹à¸à¸­à¸£à¹à¸à¸µà¹à¸¢à¸±à¸à¹à¸¡à¹à¸¡à¸µà¸£à¸°à¸à¸à¸à¸­à¸à¹à¸ªà¸µà¸¢à¸à¹à¸à¸à¸±à¸§ à¸à¸±à¹à¸à¸à¹à¸­à¹à¸à¹à¸£à¸²à¸à¸°à¹à¸à¸·à¹à¸­à¸¡à¸à¹à¸­à¸£à¸°à¸à¸à¸à¸­à¸à¹à¸ªà¸µà¸¢à¸à¸à¹à¸²à¸à¹à¸à¸´à¸£à¹à¸à¹à¸§à¸­à¸£à¹à¹à¸à¸·à¹à¸­à¸£à¸­à¸à¸£à¸±à¸ iPhone";
-    return;
-  }
-
-  try {
-    recognition = new SpeechRecognition();
-    recognition.lang = languageSelect.value;
-    recognition.continuous = true;
-    recognition.interimResults = true;
-
-    recognition.onstart = () => {
-      isListening = true;
-      startButton.disabled = true;
-      stopButton.disabled = false;
-      setStatus("à¸à¸³à¸¥à¸±à¸à¸à¸±à¸à¹à¸ªà¸µà¸¢à¸", true);
-      supportText.textContent = "à¸à¸³à¸¥à¸±à¸à¹à¸à¸¥à¸à¹à¸ªà¸µà¸¢à¸à¹à¸à¹à¸à¸à¹à¸­à¸à¸§à¸²à¸¡";
-    };
-
-    recognition.onresult = (event) => {
-      let interim = "";
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const transcript = event.results[i][0].transcript;
-        if (event.results[i].isFinal) finalTranscript += transcript + " ";
-        else interim += transcript;
-      }
-      captionText.textContent = finalTranscript.trim() || "à¸à¸³à¸¥à¸±à¸à¸£à¸­à¸à¸±à¸à¸à¸³à¸à¸¹à¸â¦";
-      interimText.textContent = interim;
-    };
-
-    recognition.onerror = (event) => {
-      setStatus("à¹à¸à¸´à¸à¸à¸±à¸à¸«à¸²à¹à¸à¸à¸²à¸£à¸à¸±à¸");
-      supportText.textContent = "à¸£à¸²à¸¢à¸¥à¸°à¹à¸­à¸µà¸¢à¸: " + event.error + " â à¸à¸£à¸§à¸à¸ªà¸­à¸à¸ªà¸´à¸à¸à¸´à¹à¹à¸¡à¹à¸à¸£à¹à¸à¸à¹à¸¥à¸°à¸à¸²à¸£à¹à¸à¸·à¹à¸­à¸¡à¸à¹à¸­à¸­à¸´à¸à¹à¸à¸­à¸£à¹à¹à¸à¹à¸";
-      startButton.disabled = false;
-      stopButton.disabled = true;
-      isListening = false;
-    };
-
-    recognition.onend = () => {
-      if (isListening) {
-        try { recognition.start(); } catch (_) { stopListening(); }
-      } else {
-        startButton.disabled = false;
-        stopButton.disabled = true;
-      }
-    };
-
-    recognition.start();
-  } catch (error) {
-    setStatus("à¹à¸£à¸´à¹à¸¡à¸à¸±à¸à¹à¸¡à¹à¸ªà¸³à¹à¸£à¹à¸");
-    supportText.textContent = "à¹à¸à¸£à¸à¸¥à¸­à¸à¹à¸«à¸¡à¹ à¹à¸¥à¸°à¸­à¸à¸¸à¸à¸²à¸à¸à¸²à¸£à¹à¸à¹à¹à¸¡à¹à¸à¸£à¹à¸à¸";
-  }
-});
-
-stopButton.addEventListener("click", stopListening);
-
-clearButton.addEventListener("click", () => {
-  finalTranscript = "";
-  captionText.textContent = "à¸à¹à¸­à¸à¸§à¸²à¸¡à¸à¸µà¹à¹à¸à¹à¸¢à¸´à¸à¸à¸°à¸à¸£à¸²à¸à¸à¸à¸£à¸à¸à¸µà¹";
-  interimText.textContent = "";
-  supportText.textContent = "à¸à¹à¸­à¸à¸§à¸²à¸¡à¸à¸à¸«à¸à¹à¸²à¸à¸­à¸à¸¹à¸à¸¥à¹à¸²à¸à¹à¸¥à¹à¸§";
-});
-
-largeTextButton.addEventListener("click", () => {
-  const enabled = document.body.classList.toggle("large-text");
-  largeTextButton.setAttribute("aria-pressed", String(enabled));
-  largeTextButton.textContent = enabled ? "à¹à¸à¹à¸à¸à¸²à¸à¸à¸à¸à¸´" : "à¹à¸à¸´à¹à¸¡à¸à¸à¸²à¸à¸à¸±à¸§à¸­à¸±à¸à¸©à¸£";
-});
-
-languageSelect.addEventListener("change", () => {
-  if (isListening) {
-    stopListening();
-    supportText.textContent = "à¹à¸à¸¥à¸µà¹à¸¢à¸à¸ à¸²à¸©à¸²à¹à¸¥à¹à¸§ à¸à¸à¹à¸£à¸´à¹à¸¡à¸à¸±à¸à¸­à¸µà¸à¸à¸£à¸±à¹à¸";
-  }
-});
-
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
-  });
-}
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef5ff">
+<title>HearMe — ฟังและแปลงเสียงเป็นข้อความ</title>
+<style>
+:root{color-scheme:light;--blue:#2563eb;--ink:#172033;--muted:#64748b;--line:#dbe5f2}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,#eef5ff,#fff 55%);color:var(--ink);min-height:100vh}
+main{width:min(760px,100%);margin:auto;padding:28px 18px 44px}
+header{text-align:center;padding:18px 0 24px}
+.logo{width:62px;height:62px;border-radius:20px;background:var(--blue);color:white;display:grid;place-items:center;font-size:30px;margin:0 auto 12px;box-shadow:0 10px 25px #2563eb33}
+h1{margin:0;font-size:32px;letter-spacing:-.5px}
+.sub{color:var(--muted);margin:8px 0 0}
+.panel{background:white;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 12px 35px #17365d0c}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,button{font:inherit;border-radius:13px;padding:12px 15px;border:1px solid var(--line);background:white;color:var(--ink)}
+select{flex:1;min-width:150px}
+button{font-weight:650;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--blue);border-color:var(--blue);color:white}
+.stop{background:#fff1f2;border-color:#fecdd3;color:#be123c}
+.status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14px;margin:16px 2px}
+.dot{width:9px;height:9px;border-radius:50%;background:#94a3b8}
+.dot.live{background:#ef4444;box-shadow:0 0 0 5px #fee2e2}
+.output{margin-top:10px;min-height:260px;padding:18px;border:1px solid var(--line);border-radius:16px;background:#fbfdff;white-space:pre-wrap;line-height:1.7;font-size:18px;overflow-wrap:anywhere}
+.placeholder{color:#94a3b8}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.note{font-size:13px;line-height:1.6;color:var(--muted);margin:16px 3px 0}
+.notice{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;margin-top:14px;display:none}
+footer{text-align:center;color:#94a3b8;font-size:12px;padding:22px}
+@media(max-width:480px){h1{font-size:28px}.controls button{flex:1}.output{min-height:220px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="logo">◖♪</div>
+  <h1>HearMe</h1>
+  <p class="sub">เปลี่ยนเสียงพูดให้เป็นข้อความ</p>
+</header>
+<section class="panel">
+  <div class="controls">
+    <select id="language" aria-label="เลือกภาษา">
+      <option value="th-TH">ภาษาไทย</option>
+      <option value="en-US">English</option>
+    </select>
+    <button class="primary" id="start">เริ่มฟัง</button>
+    <button class="stop" id="stop" disabled>หยุด</button>
+  </div>
+  <div class="status"><span class="dot" id="dot"></span><span id="status">พร้อมใช้งาน — กด “เริ่มฟัง” เพื่อเริ่มต้น</span></div>
+  <div class="output" id="output" aria-live="polite"><span class="placeholder">ข้อความที่ได้ยินจะแสดงตรงนี้…</span></div>
+  <div class="actions">
+    <button id="copy">คัดลอกข้อความ</button>
+    <button id="clear">ล้างข้อความ</button>
+  </div>
+  <div class="notice" id="notice"></div>
+  <p class="note">หมายเหตุ: รุ่นทดลองนี้ใช้ระบบรู้จำเสียงของเบราว์เซอร์ ความสามารถอาจต่างกันตาม iPadOS และเบราว์เซอร์ และอาจต้องใช้อินเทอร์เน็ต เบราว์เซอร์หรือผู้ให้บริการรู้จำเสียงอาจประมวลผลเสียงตามนโยบายความเป็นส่วนตัวของตน</p>
+</section>
+<footer>HearMe · รุ่นทดลอง</footer>
+</main>
+<script>
+(() => {
+ const startBtn=document.getElementById('start'), stopBtn=document.getElementById('stop');
+ const lang=document.getElementById('language'), output=document.getElementById('output');
+ const status=document.getElementById('status'), dot=document.getElementById('dot');
+ const notice=document.getElementById('notice');
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ let recognition=null, finalText='', running=false;
+ function showNotice(msg){notice.textContent=msg;notice.style.display='block'}
+ function render(interim=''){
+   output.textContent=(finalText+interim).trim() || 'ข้อความที่ได้ยินจะแสดงตรงนี้…';
+   if(!finalText&&!interim) output.innerHTML='<span class="placeholder">ข้อความที่ได้ยินจะแสดงตรงนี้…</span>';
+ }
+ if(!SpeechRecognition){
+   startBtn.disabled=true;
+   status.textContent='เบราว์เซอร์นี้ยังไม่รองรับระบบรู้จำเสียงของ HearMe';
+   showNotice('ยังเริ่มฟังจากหน้านี้ไม่ได้ในเบราว์เซอร์ปัจจุบัน ลองเปิดด้วยเบราว์เซอร์ที่รองรับ Speech Recognition หรืออัปเดต iPadOS แล้วทดสอบอีกครั้ง');
+ }
+ startBtn.addEventListener('click',()=>{
+   if(!SpeechRecognition)return;
+   try{
+     recognition=new SpeechRecognition();
+     recognition.lang=lang.value;
+     recognition.continuous=true;
+     recognition.interimResults=true;
+     recognition.onstart=()=>{
+       running=true;startBtn.disabled=true;stopBtn.disabled=false;lang.disabled=true;
+       dot.classList.add('live');status.textContent='กำลังฟัง… พูดได้เลย';
+       notice.style.display='none';
+     };
+     recognition.onresult=(event)=>{
+       let interim='';
+       for(let i=event.resultIndex;i<event.results.length;i++){
+         const transcript=event.results[i][0].transcript;
+         if(event.results[i].isFinal) finalText+=transcript+' ';
+         else interim+=transcript;
+       }
+       render(interim);
+     };
+     recognition.onerror=(event)=>{
+       status.textContent='เกิดข้อผิดพลาด: '+event.error;
+       if(event.error==='not-allowed'||event.error==='service-not-allowed')
+         showNotice('กรุณาอนุญาตให้เบราว์เซอร์ใช้ไมโครโฟน แล้วลองใหม่');
+     };
+     recognition.onend=()=>{
+       running=false;startBtn.disabled=false;stopBtn.disabled=true;lang.disabled=false;
+       dot.classList.remove('live');
+       if(status.textContent==='กำลังฟัง… พูดได้เลย')status.textContent='หยุดฟังแล้ว';
+     };
+     recognition.start();
+   }catch(e){showNotice('ไม่สามารถเริ่มฟังได้: '+e.message)}
+ });
+ stopBtn.addEventListener('click',()=>{if(recognition&&running)recognition.stop()});
+ lang.addEventListener('change',()=>{if(running&&recognition)recognition.stop()});
+ document.getElementById('clear').addEventListener('click',()=>{finalText='';render();status.textContent='ล้างข้อความแล้ว'});
+ document.getElementById('copy').addEventListener('click',async()=>{
+   const text=(finalText+ (output.textContent==='ข้อความที่ได้ยินจะแสดงตรงนี้…'?'':output.textContent.replace(finalText,'').trim())).trim();
+   if(!text){status.textContent='ยังไม่มีข้อความให้คัดลอก';return}
+   try{await navigator.clipboard.writeText(text);status.textContent='คัดลอกข้อความแล้ว'}
+   catch(e){showNotice('คัดลอกอัตโนมัติไม่ได้ กรุณาแตะค้างที่ข้อความแล้วเลือกคัดลอก')}
+ });
+})();
+</script>
+</body>
+</html>
