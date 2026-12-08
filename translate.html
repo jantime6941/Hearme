@@ -1,0 +1,441 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HearMe V2</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#0b1120;
+ color:#f8fafc;
+ font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+}
+main{max-width:760px;margin:auto;padding:20px}
+header{text-align:center;padding:25px 0}
+.logo{
+ background:#2563eb;
+ border-radius:22px;
+ width:70px;height:70px;
+ display:grid;place-items:center;
+ margin:auto;font-size:36px;
+}
+h1{font-size:34px;margin:12px 0 4px}
+h2{font-size:18px}
+p,small{color:#94a3b8;line-height:1.6}
+.card{
+ background:#172033;
+ border:1px solid #334155;
+ border-radius:20px;
+ padding:18px;margin-bottom:16px;
+}
+label{display:block;margin:14px 0 8px}
+select,button,textarea{
+ width:100%;
+ padding:13px;
+ border:1px solid #475569;
+ border-radius:12px;
+ background:#0f172a;
+ color:white;font-size:16px;
+}
+button{cursor:pointer;margin-top:8px}
+button:disabled{opacity:.45}
+.primary{background:#2563eb;border:0}
+.stop{background:#991b1b}
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+input[type=range]{width:100%;accent-color:#60a5fa}
+input[type=checkbox]{accent-color:#2563eb}
+#preview{
+ position:relative;
+ min-height:300px;
+ background:linear-gradient(135deg,#1e3a5f,#0f172a);
+ border-radius:16px;
+ overflow:hidden;
+}
+#caption{
+ position:absolute;
+ left:10px;right:10px;bottom:10px;
+ padding:15px;border-radius:14px;
+ text-align:center;
+ overflow-wrap:anywhere;
+ max-height:90%;overflow:auto;
+}
+#original{opacity:.8;margin-bottom:8px}
+#translated{font-weight:bold}
+#status{color:#93c5fd}
+#history{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ max-height:300px;
+ overflow:auto;
+}
+a{color:#93c5fd}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo">≋</div>
+<h1>HearMe</h1>
+<p>Universal Live Translator · V2</p>
+</header>
+
+<section class="card">
+<h2>🎧 แหล่งรับเสียง</h2>
+<select id="source">
+<option value="mic">เสียงภายนอก (ไมโครโฟน)</option>
+<option disabled>เสียงภายในเครื่อง — ยังไม่รองรับ</option>
+<option disabled>เสียงทั้งสองแหล่ง — ยังไม่รองรับ</option>
+</select>
+<p>ใช้ไมโครโฟนรับเสียงคนพูด โทรทัศน์ หรือวิดีโอจากอุปกรณ์อื่น</p>
+
+<h2>🌐 การตั้งค่าภาษา</h2>
+<div class="grid">
+<div>
+<label>ภาษาต้นทาง</label>
+<select id="from"></select>
+</div>
+<div>
+<label>ภาษาปลายทาง</label>
+<select id="to"></select>
+</div>
+</div>
+<p>กรุณาเลือกภาษาต้นทางก่อนเริ่มฟัง</p>
+
+<div class="grid">
+<button class="primary" id="start">🎙 เริ่มแปลภาษา</button>
+<button class="stop" id="stop" disabled>หยุดแปล</button>
+</div>
+<p id="status" role="status">พร้อมใช้งาน</p>
+</section>
+
+<section class="card">
+<h2>💬 หน้าต่างซับไตเติล</h2>
+<div id="preview">
+<div id="caption">
+<small>HearMe · LIVE CAPTION</small>
+<div id="original"></div>
+<div id="translated">ข้อความจะแสดงที่นี่</div>
+</div>
+</div>
+<p>หน้าต่างซับภายใน HearMe</p>
+<div class="grid">
+<button id="copy">คัดลอกข้อความ</button>
+<button id="clear">ล้างข้อความ</button>
+</div>
+</section>
+
+<section class="card">
+<h2>⚙️ ตั้งค่าซับไตเติล</h2>
+<label>รูปแบบข้อความ</label>
+<select id="mode">
+<option value="both">ต้นฉบับ + คำแปล</option>
+<option value="translated">เฉพาะคำแปล</option>
+<option value="original">เฉพาะต้นฉบับ</option>
+</select>
+
+<label>ขนาดตัวอักษร <span id="sizeValue">24</span> px</label>
+<input type="range" id="size" min="14" max="48" value="24">
+
+<label>ความทึบพื้นหลัง <span id="opacityValue">90</span>%</label>
+<input type="range" id="opacity" min="20" max="100" value="90">
+
+<label>สีหน้าต่าง</label>
+<select id="theme">
+<option value="dark">สีดำ</option>
+<option value="light">สีขาว</option>
+</select>
+
+<label>ตำแหน่งซับไตเติล</label>
+<select id="position">
+<option value="bottom">ด้านล่าง</option>
+<option value="middle">ตรงกลาง</option>
+<option value="top">ด้านบน</option>
+</select>
+
+<label>
+<input type="checkbox" id="save">
+บันทึกประวัติข้อความในเครื่อง
+</label>
+</section>
+
+<section class="card">
+<h2>⌨️ ทดลองแปลข้อความ</h2>
+<textarea id="manual" rows="3" placeholder="พิมพ์ข้อความที่ต้องการแปล"></textarea>
+<button class="primary" id="manualTranslate">แปลข้อความ</button>
+<p>ข้อความจะถูกส่งไปยังบริการ MyMemory เพื่อแปล กรุณาอย่าใช้ข้อมูลส่วนตัวหรือข้อมูลลับ</p>
+</section>
+
+<section class="card">
+<h2>📋 ประวัติการแปล</h2>
+<div id="history"></div>
+<button id="clearHistory">ลบประวัติทั้งหมด</button>
+</section>
+
+<section class="card">
+<h2>ฟังก์ชันในอนาคต</h2>
+<p>• รับเสียงภายในเครื่อง<br>
+• ตรวจจับภาษาอัตโนมัติ<br>
+• หน้าต่างลอยข้ามแอป<br>
+• แปลเสียงระหว่างโทรศัพท์<br>
+• พิมพ์ข้อความตอบกลับเป็นเสียง</p>
+<a href="index.html">กลับไป HearMe รุ่นเดิม</a>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const languages = [
+["th-TH","ภาษาไทย"],
+["en-US","ภาษาอังกฤษ"],
+["zh-CN","ภาษาจีน"],
+["ja-JP","ภาษาญี่ปุ่น"],
+["ko-KR","ภาษาเกาหลี"],
+["fr-FR","ภาษาฝรั่งเศส"],
+["de-DE","ภาษาเยอรมัน"],
+["es-ES","ภาษาสเปน"],
+["vi-VN","ภาษาเวียดนาม"],
+["ru-RU","ภาษารัสเซีย"],
+["id-ID","ภาษาอินโดนีเซีย"],
+["ar-SA","ภาษาอาหรับ"],
+["hi-IN","ภาษาฮินดี"]
+];
+
+for(const [code,name] of languages){
+ $("from").add(new Option(name,code));
+ $("to").add(new Option(name,code));
+}
+$("from").value="en-US";
+$("to").value="th-TH";
+
+let recognition=null;
+let running=false;
+let busy=false;
+let queue=[];
+let generation=0;
+let history=[];
+
+try{
+ history=JSON.parse(localStorage.getItem("hearmeHistory")||"[]");
+ if(!Array.isArray(history))history=[];
+}catch(e){history=[]}
+
+function status(message){
+ $("status").textContent=message;
+}
+
+function showHistory(){
+ $("history").textContent=history.join("\n\n");
+}
+showHistory();
+
+function applySettings(){
+ const size=Number($("size").value);
+ const opacity=Number($("opacity").value)/100;
+ const dark=$("theme").value==="dark";
+ const caption=$("caption");
+
+ $("sizeValue").textContent=size;
+ $("opacityValue").textContent=$("opacity").value;
+ $("original").style.fontSize=(size*.8)+"px";
+ $("translated").style.fontSize=size+"px";
+
+ caption.style.background=dark
+ ?`rgba(0,0,0,${opacity})`
+ :`rgba(255,255,255,${opacity})`;
+
+ caption.style.color=dark?"white":"#111827";
+ caption.style.top="auto";
+ caption.style.bottom="auto";
+ caption.style.transform="none";
+
+ if($("position").value==="top"){
+ caption.style.top="10px";
+ }else if($("position").value==="middle"){
+ caption.style.top="50%";
+ caption.style.transform="translateY(-50%)";
+ }else{
+ caption.style.bottom="10px";
+ }
+
+ $("original").hidden=$("mode").value==="translated";
+ $("translated").hidden=$("mode").value==="original";
+}
+
+["size","opacity","theme","position","mode"].forEach(id=>{
+ $(id).addEventListener("input",applySettings);
+});
+applySettings();
+
+async function translate(text,from,to){
+ const a=from.split("-")[0];
+ const b=to.split("-")[0];
+
+ if(a===b)return text;
+
+ const url="https://api.mymemory.translated.net/get?q="
+ +encodeURIComponent(text)
+ +"&langpair="+encodeURIComponent(a+"|"+b);
+
+ const response=await fetch(url);
+ if(!response.ok)throw new Error("บริการแปลไม่พร้อม");
+
+ const data=await response.json();
+
+ if(Number(data.responseStatus)!==200 ||
+ !data.responseData?.translatedText){
+ throw new Error("บริการแปลไม่พร้อมหรือเกินโควตา");
+ }
+ return data.responseData.translatedText;
+}
+
+function enqueue(text){
+ if(!text.trim())return;
+ queue.push({
+ text,
+ from:$("from").value,
+ to:$("to").value,
+ generation
+ });
+ processQueue();
+}
+
+async function processQueue(){
+ if(busy)return;
+ busy=true;
+
+ while(queue.length){
+ const job=queue.shift();
+ if(job.generation!==generation)continue;
+
+ $("original").textContent=job.text;
+ $("translated").textContent="กำลังแปล...";
+
+ try{
+ const result=await translate(job.text,job.from,job.to);
+ if(job.generation!==generation)continue;
+
+ $("original").textContent=job.text;
+ $("translated").textContent=result;
+
+ if($("save").checked){
+ history.push(job.text+"\n"+result);
+ history=history.slice(-100);
+ try{
+ localStorage.setItem("hearmeHistory",JSON.stringify(history));
+ }catch(e){status("ไม่สามารถบันทึกในเครื่องได้")}
+ showHistory();
+ }
+ }catch(e){
+ if(job.generation===generation){
+ $("translated").textContent="แปลไม่สำเร็จ กรุณาลองใหม่";
+ status(e.message);
+ }
+ }
+ }
+ busy=false;
+}
+
+const SpeechRecognition=
+ window.SpeechRecognition||
+ window.webkitSpeechRecognition;
+
+$("start").onclick=()=>{
+ if(!SpeechRecognition){
+ status("เบราว์เซอร์นี้ไม่รองรับการถอดเสียง");
+ return;
+ }
+
+ if(running)return;
+
+ try{
+ recognition=new SpeechRecognition();
+ recognition.lang=$("from").value;
+ recognition.continuous=true;
+ recognition.interimResults=true;
+
+ recognition.onstart=()=>{
+ running=true;
+ $("start").disabled=true;
+ $("stop").disabled=false;
+ $("from").disabled=true;
+ $("to").disabled=true;
+ status("🔴 กำลังฟังเสียง...");
+ };
+
+ recognition.onresult=event=>{
+ for(let i=event.resultIndex;i<event.results.length;i++){
+ const text=event.results[i][0].transcript;
+ if(event.results[i].isFinal){
+ enqueue(text);
+ }else if(!busy){
+ $("original").textContent=text;
+ $("translated").textContent="กำลังฟัง...";
+ }
+ }
+ };
+
+ recognition.onerror=event=>{
+ status("เกิดข้อผิดพลาด: "+event.error);
+ };
+
+ recognition.onend=()=>{
+ running=false;
+ $("start").disabled=false;
+ $("stop").disabled=true;
+ $("from").disabled=false;
+ $("to").disabled=false;
+ if($("status").textContent==="🔴 กำลังฟังเสียง..."){
+ status("หยุดฟังแล้ว");
+ }
+ };
+
+ recognition.start();
+ }catch(e){
+ status("เริ่มฟังไม่ได้: "+e.message);
+ }
+};
+
+$("stop").onclick=()=>{
+ if(recognition)recognition.stop();
+ status("หยุดฟังแล้ว");
+};
+
+$("manualTranslate").onclick=()=>{
+ enqueue($("manual").value);
+};
+
+$("copy").onclick=async()=>{
+ try{
+ await navigator.clipboard.writeText(
+ $("original").textContent+"\n"+
+ $("translated").textContent
+ );
+ status("คัดลอกข้อความแล้ว");
+ }catch(e){
+ status("คัดลอกไม่ได้ กรุณาเลือกข้อความด้วยตนเอง");
+ }
+};
+
+$("clear").onclick=()=>{
+ generation++;
+ queue=[];
+ $("original").textContent="";
+ $("translated").textContent="ข้อความจะแสดงที่นี่";
+};
+
+$("clearHistory").onclick=()=>{
+ history=[];
+ try{localStorage.removeItem("hearmeHistory")}catch(e){}
+ showHistory();
+};
+</script>
+</body>
+</html>
