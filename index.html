@@ -1,0 +1,121 @@
+const startButton = document.getElementById("startButton");
+const stopButton = document.getElementById("stopButton");
+const clearButton = document.getElementById("clearButton");
+const largeTextButton = document.getElementById("largeTextButton");
+const languageSelect = document.getElementById("language");
+const captionText = document.getElementById("captionText");
+const interimText = document.getElementById("interimText");
+const statusText = document.getElementById("statusText");
+const supportText = document.getElementById("supportText");
+const liveDot = document.getElementById("liveDot");
+
+let recognition = null;
+let finalTranscript = "";
+let isListening = false;
+
+function setStatus(message, active = false) {
+  statusText.textContent = message;
+  liveDot.classList.toggle("active", active);
+}
+
+function getSpeechRecognition() {
+  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+}
+
+function stopListening() {
+  isListening = false;
+  if (recognition) {
+    try { recognition.stop(); } catch (_) {}
+  }
+  startButton.disabled = false;
+  stopButton.disabled = true;
+  setStatus("à¸«à¸¢à¸¸à¸à¸à¸±à¸à¹à¸¥à¹à¸§", false);
+  interimText.textContent = "";
+}
+
+startButton.addEventListener("click", () => {
+  const SpeechRecognition = getSpeechRecognition();
+
+  if (!SpeechRecognition) {
+    setStatus("à¹à¸à¸£à¸²à¸§à¹à¹à¸à¸­à¸£à¹à¸à¸µà¹à¸¢à¸±à¸à¹à¸¡à¹à¸£à¸­à¸à¸£à¸±à¸");
+    supportText.textContent =
+      "à¸­à¸¸à¸à¸à¸£à¸à¹à¸«à¸£à¸·à¸­à¹à¸à¸£à¸²à¸§à¹à¹à¸à¸­à¸£à¹à¸à¸µà¹à¸¢à¸±à¸à¹à¸¡à¹à¸¡à¸µà¸£à¸°à¸à¸à¸à¸­à¸à¹à¸ªà¸µà¸¢à¸à¹à¸à¸à¸±à¸§ à¸à¸±à¹à¸à¸à¹à¸­à¹à¸à¹à¸£à¸²à¸à¸°à¹à¸à¸·à¹à¸­à¸¡à¸à¹à¸­à¸£à¸°à¸à¸à¸à¸­à¸à¹à¸ªà¸µà¸¢à¸à¸à¹à¸²à¸à¹à¸à¸´à¸£à¹à¸à¹à¸§à¸­à¸£à¹à¹à¸à¸·à¹à¸­à¸£à¸­à¸à¸£à¸±à¸ iPhone";
+    return;
+  }
+
+  try {
+    recognition = new SpeechRecognition();
+    recognition.lang = languageSelect.value;
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onstart = () => {
+      isListening = true;
+      startButton.disabled = true;
+      stopButton.disabled = false;
+      setStatus("à¸à¸³à¸¥à¸±à¸à¸à¸±à¸à¹à¸ªà¸µà¸¢à¸", true);
+      supportText.textContent = "à¸à¸³à¸¥à¸±à¸à¹à¸à¸¥à¸à¹à¸ªà¸µà¸¢à¸à¹à¸à¹à¸à¸à¹à¸­à¸à¸§à¸²à¸¡";
+    };
+
+    recognition.onresult = (event) => {
+      let interim = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0].transcript;
+        if (event.results[i].isFinal) finalTranscript += transcript + " ";
+        else interim += transcript;
+      }
+      captionText.textContent = finalTranscript.trim() || "à¸à¸³à¸¥à¸±à¸à¸£à¸­à¸à¸±à¸à¸à¸³à¸à¸¹à¸â¦";
+      interimText.textContent = interim;
+    };
+
+    recognition.onerror = (event) => {
+      setStatus("à¹à¸à¸´à¸à¸à¸±à¸à¸«à¸²à¹à¸à¸à¸²à¸£à¸à¸±à¸");
+      supportText.textContent = "à¸£à¸²à¸¢à¸¥à¸°à¹à¸­à¸µà¸¢à¸: " + event.error + " â à¸à¸£à¸§à¸à¸ªà¸­à¸à¸ªà¸´à¸à¸à¸´à¹à¹à¸¡à¹à¸à¸£à¹à¸à¸à¹à¸¥à¸°à¸à¸²à¸£à¹à¸à¸·à¹à¸­à¸¡à¸à¹à¸­à¸­à¸´à¸à¹à¸à¸­à¸£à¹à¹à¸à¹à¸";
+      startButton.disabled = false;
+      stopButton.disabled = true;
+      isListening = false;
+    };
+
+    recognition.onend = () => {
+      if (isListening) {
+        try { recognition.start(); } catch (_) { stopListening(); }
+      } else {
+        startButton.disabled = false;
+        stopButton.disabled = true;
+      }
+    };
+
+    recognition.start();
+  } catch (error) {
+    setStatus("à¹à¸£à¸´à¹à¸¡à¸à¸±à¸à¹à¸¡à¹à¸ªà¸³à¹à¸£à¹à¸");
+    supportText.textContent = "à¹à¸à¸£à¸à¸¥à¸­à¸à¹à¸«à¸¡à¹ à¹à¸¥à¸°à¸­à¸à¸¸à¸à¸²à¸à¸à¸²à¸£à¹à¸à¹à¹à¸¡à¹à¸à¸£à¹à¸à¸";
+  }
+});
+
+stopButton.addEventListener("click", stopListening);
+
+clearButton.addEventListener("click", () => {
+  finalTranscript = "";
+  captionText.textContent = "à¸à¹à¸­à¸à¸§à¸²à¸¡à¸à¸µà¹à¹à¸à¹à¸¢à¸´à¸à¸à¸°à¸à¸£à¸²à¸à¸à¸à¸£à¸à¸à¸µà¹";
+  interimText.textContent = "";
+  supportText.textContent = "à¸à¹à¸­à¸à¸§à¸²à¸¡à¸à¸à¸«à¸à¹à¸²à¸à¸­à¸à¸¹à¸à¸¥à¹à¸²à¸à¹à¸¥à¹à¸§";
+});
+
+largeTextButton.addEventListener("click", () => {
+  const enabled = document.body.classList.toggle("large-text");
+  largeTextButton.setAttribute("aria-pressed", String(enabled));
+  largeTextButton.textContent = enabled ? "à¹à¸à¹à¸à¸à¸²à¸à¸à¸à¸à¸´" : "à¹à¸à¸´à¹à¸¡à¸à¸à¸²à¸à¸à¸±à¸§à¸­à¸±à¸à¸©à¸£";
+});
+
+languageSelect.addEventListener("change", () => {
+  if (isListening) {
+    stopListening();
+    supportText.textContent = "à¹à¸à¸¥à¸µà¹à¸¢à¸à¸ à¸²à¸©à¸²à¹à¸¥à¹à¸§ à¸à¸à¹à¸£à¸´à¹à¸¡à¸à¸±à¸à¸­à¸µà¸à¸à¸£à¸±à¹à¸";
+  }
+});
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+  });
+}
